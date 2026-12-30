@@ -12,7 +12,7 @@ Use `python -m pip install ".[mcp]"` for stdio or `".[all]"` to include every in
 
 ## Offline
 
-On a connected build machine run `python -m pip install build` then `python -m build`. Transfer the trusted wheel and its independently verified checksum. In the destination venv run the following commands from the wheel directory.
+On a connected build machine run `python -m pip install build` then `python -m build --outdir dist/audit`. Transfer the trusted wheel and its independently verified checksum. In the destination venv run the following commands from the wheel directory.
 
 ```sh
 python -m pip install --no-index --no-deps ai_feelings-0.1.0-py3-none-any.whl
@@ -21,12 +21,12 @@ python -c "from ai_feelings import EmotionalEngine; print(EmotionalEngine().proc
 
 For offline MCP, prepare a wheelhouse with the extra and all dependencies for the target Python and OS first.
 
-## After publication only
+## Historical release and local changes
 
-Once the owner pushes the project, install from a reviewed Git commit with Git and pip. Replace REVISION with the full commit ID.
+The [v0.1.0 GitHub release](https://github.com/mohsinali629/ai-feelings/releases/tag/v0.1.0) was published on 2026-12-30 UTC. Its wheel, sdist, full project ZIP and SHA256SUMS describe the original revision. To reproduce it from Git, use the pinned commit.
 
 ```sh
-python -m pip install "ai-feelings @ git+https://github.com/mohsinali629/ai-feelings.git@REVISION"
+python -m pip install "ai-feelings @ git+https://github.com/mohsinali629/ai-feelings.git@91756d42d6537257f995ea359a0cda3469bc0354"
 ```
 
-PyPI installation targets are `pip install ai-feelings`, `pip install "ai-feelings[mcp]"`, `pip install "ai-feelings[api]"`, `pip install "ai-feelings[demo]"` and `pip install "ai-feelings[all]"`. No release has been published here. Confirm publisher identity and version before using index installs.
+The audit fixes are available from source and are outside the v0.1.0 release. Use a fresh environment and install from this checkout to test them. Version metadata remains 0.1.0 during local validation, so keep the new build directory separate from historical assets. Never use the old checksum manifest for a new build. PyPI publication and namespace ownership remain unverified. Avoid package-name-only installs.

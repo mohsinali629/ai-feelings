@@ -9,32 +9,27 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .adapters import OWNER, interact, local_engine
 from .engine import EmotionalEngine
-from .model import Data, Event
-from .voice import Audio
+from .memory import StorageError
+from .model import Data
 
 log = logging.getLogger(__name__)
 STATIC = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js"}
 
 
+class UnknownRoute(LookupError):
+    pass
+
+
 def dispatch(engine: EmotionalEngine, method: str, path: str, data: Data) -> Data:
     if type(data) is not dict:
         raise ValueError("object required")
-    user = "local"
+    user = OWNER
     if method == "POST" and path == "/v1/interactions":
-        if data.keys() - {"message", "event", "audio", "event_id"}:
-            raise ValueError("unexpected field")
-        if "audio" in data:
-            if type(data["audio"]) is not dict:
-                raise ValueError("invalid audio")
-            fields = data["audio"].copy()
-            if "classification" in fields:
-                fields["classification"] = Event(**fields["classification"])
-            data = {**data, "audio": Audio(**fields)}
-        return engine.process(user, **data).to_dict()
+        return interact(engine, data)
     if method == "PUT" and path == "/v1/personality" and set(data) == {"personality"}:
-        engine.set_personality(user, data["personality"])
-        return engine.get_personality(user)
+        return engine.set_personality(user, data["personality"])
     if data:
         raise ValueError("unexpected body")
     if method == "DELETE" and path == "/v1/memory":
@@ -48,6 +43,8 @@ def dispatch(engine: EmotionalEngine, method: str, path: str, data: Data) -> Dat
             return engine.get_personality(user)
         if path == "/v1/export":
             return engine.export_user_data(user)
+        if path not in ("/v1/state", "/v1/mood", "/v1/voice-guidance"):
+            raise UnknownRoute
         result = engine.get_state(user)
         if path == "/v1/state":
             return result.to_dict()
@@ -55,9 +52,9 @@ def dispatch(engine: EmotionalEngine, method: str, path: str, data: Data) -> Dat
             return {"mood": result.mood}
         if path == "/v1/voice-guidance":
             return result.voice_guidance
-        raise LookupError
+        raise UnknownRoute
     else:
-        raise LookupError
+        raise UnknownRoute
     return {"ok": True}
 
 
@@ -115,9 +112,11 @@ def server(
                     return self.reply(413, {"error": "body limit"})
                 body = json.loads(self.rfile.read(size).decode()) if size else {}
                 result = dispatch(engine, self.command, self.path, body)
+            except StorageError:
+                return self.reply(503, {"error": "incompatible storage"})
             except (ValueError, TypeError, RecursionError):
                 return self.reply(400, {"error": "invalid request"})
-            except LookupError:
+            except UnknownRoute:
                 return self.reply(404, {"error": "unknown endpoint"})
             except (sqlite3.Error, OverflowError):
                 log.error("storage_failure", extra={"operation": "request"})
@@ -131,11 +130,8 @@ def server(
 
 def run(web: bool) -> None:
     token = secrets.token_urlsafe(32) if web else os.getenv("AI_FEELINGS_TOKEN", "")
-    path = os.getenv("AI_FEELINGS_DB") if not web else None
     with (
-        EmotionalEngine(memory="sqlite", path=path)
-        if path
-        else EmotionalEngine() as engine,
+        local_engine(demo=web) as engine,
         server(engine, token, int(os.getenv("AI_FEELINGS_PORT", "8765")), web) as http,
     ):
         url = f"http://127.0.0.1:{http.server_port}/"

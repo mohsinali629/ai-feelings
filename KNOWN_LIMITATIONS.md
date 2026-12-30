@@ -7,4 +7,7 @@ The simulation has no consciousness, suffering or emotional needs. Rule matches 
 - The demo uses fixed sample replies. No microphone or speech model is included. Local servers are single-principal development tools. Separate databases and processes are required for unrelated adapter users.
 - SQLite commits serialize. Aggregates decay or expire lazily. Deletion covers one scope, not backups. No encryption, delegated authorization, remote MCP or production web hosting is included.
 - Schema 1 is the initial migration. Keep the same custom registry across restarts. Downgrade and migration from other products are unsupported.
-- CI runs on other OSes and external publication remain pending.
+- The historical GitHub v0.1.0 tag passed its matrix on 2026-12-30 UTC. Repairs have only been exercised on Linux with Python 3.12. Owner decisions remain for a private reporting channel, future version, PyPI ownership and any external distribution.
+- Concurrent classifier misses can duplicate callback work. Retry protection ends with retained IDs. Backups and delayed host work require separate management.
+- The local demo keeps up to eight pending or failed drafts in page memory. It cannot restore drafts after reload. Use the retry action for an uncertain send.
+- Pinned direct tools improve repeatability. Transitive dependencies, hosted images and browsers can still change. See [the ledger](docs/AUDIT_LEDGER.md).

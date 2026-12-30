@@ -16,6 +16,12 @@ Initial checkout empty. Phases listed in execution order.
 - S. Reviewed authentication, SQL, limits and trusted templates. Checked transcript exclusion and isolation. Local files remain unencrypted.
 - T. Fixed overlapping loss rules. 263 unique inputs and 18 test methods passed. Measured local performance in benchmarks/RESULTS.md. Human study pending.
 - O. Apache-2.0, community files, citation, agent instructions and templates added. No release or remote write.
-- Q. Ruff check and format, mypy across 11 modules, strict TypeScript compilation and Python examples passed locally. Configured three OSes and Python 3.11–3.13 in CI. Actual cross-platform runs pending.
+- Q. Ruff check and format, mypy across 11 modules, strict TypeScript compilation and Python examples passed locally. Configured three OSes and Python 3.11–3.13 in CI. The subsequent tag matrix passed on all three OSes.
 - Final review. Added follow-up voice, expiry after profile changes, duplicate-reference and configuration checks. 21 test methods passed including 263 distinct scenario subtests. 92% statement coverage overall, 100% excluding HTTP and MCP modules. MCP tools ran in a separate subprocess outside the coverage collector. Desktop and mobile-width Chromium smoke checks passed.
-- Distribution. Built source and wheel and verified offline installation, core suite, examples, REST and demo entry points in a fresh venv. PyPI JSON lookup returned 404. No package, release or Git push authorized. Next external steps are the CI matrix, independent listener evaluation and optional live-provider verification. See docs/RELEASE.md.
+- Distribution. Built source and wheel and verified offline installation, core suite, examples, REST and demo entry points in a fresh venv. PyPI JSON lookup returned 404.
+
+On 2026-12-30 UTC the owner authorized the original GitHub push and [release](https://github.com/mohsinali629/ai-feelings/releases/tag/v0.1.0). All nine [tag jobs](https://github.com/mohsinali629/ai-feelings/actions/runs/52842631751) passed on 91756d4. The release and tag were unchanged during local repair.
+
+## Local audit follow-up
+
+See [the repair ledger](docs/AUDIT_LEDGER.md) for separate baseline, regression, coverage, browser and packaging results. The audit fixes are unreleased. Check the [main branch workflow](https://github.com/mohsinali629/ai-feelings/actions/workflows/ci.yml?query=branch%3Amain) for the platform results associated with each commit.

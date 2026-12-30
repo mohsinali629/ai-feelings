@@ -1,8 +1,8 @@
 """One local stdio subprocess per authorized session."""
 
-import os
 from typing import Any
 
+from .adapters import OWNER, interact, local_engine
 from .engine import EmotionalEngine
 from .model import Data
 
@@ -11,12 +11,20 @@ def build(engine: EmotionalEngine) -> Any:
     from mcp.server.fastmcp import FastMCP
 
     server = FastMCP("ai-feelings")
-    user = "local"
+    user = OWNER
 
     @server.tool()
-    def process_interaction(message: str, event_id: str | None = None) -> Data:
+    def process_interaction(
+        message: str = "",
+        event_id: str | None = None,
+        event: Data | list[Data] | None = None,
+        audio: Data | None = None,
+    ) -> Data:
         """Process a final turn. Output is simulated advisory style."""
-        return engine.process(user, message, event_id=event_id).to_dict()
+        data: Data = {"message": message, "event_id": event_id, "event": event}
+        if audio is not None:
+            data["audio"] = audio
+        return interact(engine, data)
 
     @server.tool()
     def get_emotional_state() -> Data:
@@ -36,8 +44,7 @@ def build(engine: EmotionalEngine) -> Any:
 
     @server.tool()
     def set_personality(personality: str) -> Data:
-        engine.set_personality(user, personality)
-        return engine.get_personality(user)
+        return engine.set_personality(user, personality)
 
     @server.tool()
     def reset_emotional_state() -> str:
@@ -57,12 +64,7 @@ def build(engine: EmotionalEngine) -> Any:
 
 
 def main() -> None:
-    path = os.getenv("AI_FEELINGS_DB")
-    with (
-        EmotionalEngine(memory="sqlite", path=path)
-        if path
-        else EmotionalEngine() as engine
-    ):
+    with local_engine() as engine:
         build(engine).run(transport="stdio")
 
 

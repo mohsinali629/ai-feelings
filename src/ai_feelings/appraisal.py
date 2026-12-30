@@ -2,7 +2,9 @@
 
 import json
 import re
+import unicodedata
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 from .model import Data, Event, Registry
@@ -56,7 +58,78 @@ QUOTES = re.compile(r""""[^"]*"|“[^”]*”|‘[^’]*’|(?<!\w)'[^']*'(?!\w)
 
 
 def normalize(text: str) -> str:
-    return re.sub(r"([^\W\d_])\1{2,}", r"\1", text.casefold().replace("’", "'"))
+    text = unicodedata.normalize("NFKC", text).casefold().replace("’", "'")
+    text = text.translate(str.maketrans({"ي": "ی", "ك": "ک", "ـ": None}))
+    return re.sub(r"([^\W\d_])\1{2,}", r"\1", " ".join(text.split()))
+
+
+USER_EVENTS = {"loss", "distress", "success", "failure", "worry", "angry"}
+SOCIAL = {
+    "insult",
+    "criticism",
+    "shout",
+    "betrayal",
+    "praise",
+    "thanks",
+    "love",
+    "apology",
+    "correction",
+    "reassurance",
+}
+META = re.compile(
+    r"^(?:why (?:does|do|would)|what does|translate|define|explain the phrase|if someone|is it rude|suppose|how do you say)\b"
+)
+REPORT = re.compile(
+    r"\b(?:called me|told me|(?:he|she|they|someone|(?:my|our|the) [\w-]+) (?:said|says|wrote))\b"
+)
+PERSON = re.compile(
+    r"\b(?:grand)?(?:mother|father|ma|pa|parents?|brother|sister|daughter|son|child|baby|mom|mum|dad|wife|husband|partner|uncle|aunt|friend|cousin|dog|cat|pet|puppy|kitten|loved one)\b"
+)
+SUPPORT = {"distress", "loss", "worry", "failure", "angry", "report"}
+NEGATION_BREAK = {"and", "then", "now", "to", "اور", "और", "aur"}
+
+
+def word(c: str) -> bool:
+    return bool(c) and (
+        c.isalnum() or c == "_" or unicodedata.category(c).startswith("M")
+    )
+
+
+def matches(clause: str, phrase: str) -> bool:
+    start = 0
+    while (pos := clause.find(phrase, start)) >= 0:
+        end = pos + len(phrase)
+        start = pos + 1
+        if (pos and word(clause[pos - 1]) and word(phrase[0])) or (
+            word(phrase[-1]) and word(clause[end : end + 1])
+        ):
+            continue
+        left, right = clause[:pos].strip(), clause[end:].strip()
+        before = left.rsplit(None, 3)[-3:]
+        after = right.split(None, 1)[:1]
+        if NEGATIONS.intersection(after):
+            continue
+        nearest = next(
+            (w for w in reversed(before) if w in NEGATIONS or w in NEGATION_BREAK), ""
+        )
+        if nearest in NEGATIONS:
+            continue
+        if phrase in ("lost my", "miss my") and not PERSON.search(
+            " ".join(right.split()[:3])
+        ):
+            continue
+        if (
+            phrase in ("died", "passed away")
+            and not PERSON.search(left)
+            and not re.search(r"\b(?:he|she|they|someone)\b", left)
+        ):
+            continue
+        if phrase == "i passed" and right.startswith("away"):
+            continue
+        if phrase == "i lost" and right.startswith("my "):
+            continue
+        return True
+    return False
 
 
 class Detector:
@@ -82,73 +155,89 @@ class Detector:
             for phrase in phrases:
                 if not isinstance(phrase, str) or not 1 <= len(phrase.strip()) <= 100:
                     raise ValueError("invalid phrase")
-                self.rules.setdefault(kind, []).append(normalize(phrase))
+                phrase = normalize(phrase).strip()
+                if not phrase:
+                    raise ValueError("empty normalized phrase")
+                self.rules.setdefault(kind, []).append(phrase)
+
+    def _clause(self, clause: str, energy: float) -> dict[str, Event]:
+        if META.match(clause):
+            return {"question": Event("question", "general", confidence=0.65)}
+        kinds = {
+            k
+            for k, phrases in self.rules.items()
+            if any(matches(clause, p) for p in phrases)
+        }
+        if REPORT.search(clause):
+            if not kinds & USER_EVENTS:
+                if kinds & {"insult", "criticism", "betrayal"} or re.search(
+                    r"\b(?:stupid|worthless|idiot|wrong|abuse|insulted)\b", clause
+                ):
+                    return {"report": Event("report", "user", confidence=0.75)}
+                return {"neutral": Event("neutral", "general", confidence=0.4)}
+            kinds &= USER_EVENTS
+        if re.search(r"(?<!\S)/s(?=\s|$)", clause) or any(
+            x in clause for x in ("🙄", "yeah right", "great another", "so helpful now")
+        ):
+            kinds = (kinds & SUPPORT) | {"sarcasm"}
+        if "insult" in kinds and (
+            any(x in clause for x in PLAY if x != "jk") or re.search(r"\bjk\b", clause)
+        ):
+            kinds.difference_update({"insult", "joke"})
+            kinds.add("tease")
+        if "loss" in kinds:
+            kinds.difference_update({"failure", "distress", "apology"})
+        result = {}
+        for k in self.rules:
+            if k in kinds:
+                result[k] = Event(
+                    k, "user" if k in USER_EVENTS else "assistant", energy, 0.8
+                )
+        if "tease" in kinds:
+            result["tease"] = Event("tease", confidence=0.45, context="playful")
+        if "sarcasm" in kinds:
+            result["sarcasm"] = Event("sarcasm", "general", confidence=0.55)
+        return result
 
     def detect(self, text: str) -> list[Event]:
-        clean = QUOTES.sub(" ", text)
+        def quoted(match: re.Match[str]) -> str:
+            # Keep only a harm marker for attribution. A standalone quote stays inert.
+            inner = normalize(match[0][1:-1])
+            return (
+                " abuse "
+                if any(matches(inner, p) for p in self.rules["insult"])
+                else " "
+            )
+
+        clean = QUOTES.sub(quoted, unicodedata.normalize("NFKC", text))
         s = normalize(clean)
-        if re.match(
-            r"\s*(?:why (?:does|do|would)|what does|translate|define|explain the phrase|if someone|is it rude|suppose|how do you say)\b",
-            s,
-        ):
-            return [Event("question", "general", confidence=0.65)]
-        if re.search(
-            r"\b(?:called me|told me|they said|he said|she said|someone said|my friend said)\b",
-            s,
-        ):
-            return [Event("report", "user", confidence=0.75)]
-        if any(
-            x in s
-            for x in ("/s", "🙄", "yeah right", "great, another", "so helpful, now")
-        ):
-            return [Event("sarcasm", "general", confidence=0.55)]
+        s = re.sub(r", (?=another\b|now\b)", " ", s)
         loud = clean.isupper() and sum(c.isalpha() for c in clean) >= 5
         energy = 0.68 + 0.1 * loud + 0.04 * min(3, s.count("!"))
         found: dict[str, Event] = {}
-        for clause in re.split(r"[,.;!?،۔]|\b(?:but|yet|lekin)\b", s):
-            for kind, phrases in self.rules.items():
-                for phrase in phrases:
-                    pos = clause.find(phrase)
-                    if pos < 0:
-                        continue
-                    end = pos + len(phrase)
-                    if (pos and clause[pos - 1].isalnum() and phrase[0].isalnum()) or (
-                        phrase[-1].isalnum() and clause[end : end + 1].isalnum()
-                    ):
-                        continue
-                    before = clause[:pos].split()[-3:]
-                    after = clause[end:].split()[:1]
-                    if NEGATIONS.intersection(before + after):
-                        continue
-                    target = (
-                        "user"
-                        if kind
-                        in ("loss", "distress", "success", "failure", "worry", "angry")
-                        else "assistant"
-                    )
-                    found[kind] = Event(kind, target, energy, 0.8)
-                    break
-        if "insult" in found and (
-            any(x in s for x in PLAY if x != "jk") or re.search(r"\bjk\b", s)
-        ):
-            return [Event("tease", confidence=0.45, context="playful")]
+        for clause in re.split(r"[,.;!?،۔؟।॥；؛]|\b(?:but|yet|lekin|لیکن|लेकिन)\b", s):
+            clause = clause.strip()
+            if clause:
+                found.update(self._clause(clause, energy))
+        if "insult" in found and "joke" in found and any(x in s for x in PLAY):
+            found.pop("insult")
+            found.pop("joke")
+            found["tease"] = Event("tease", confidence=0.45, context="playful")
         if "apology" in found:
             found.pop("angry", None)
-        if "loss" in found or "distress" in found:
-            found.pop("joke", None)
         if "reassurance" in found:
             found.pop("worry", None)
-        if "loss" in found:
-            found.pop("apology", None)
-            found.pop("failure", None)
-            found.pop("distress", None)
+        if "loss" in found or "distress" in found:
+            found.pop("joke", None)
         if loud and not found and not NEGATIONS.intersection(s.split()):
             found["shout"] = Event("shout", confidence=0.4)
-        if not found and "?" in s:
+        if not found and any(mark in s for mark in "?؟"):
             return [Event("question", "general", confidence=0.45)]
-        return list(found.values())[:8] or [
-            Event("neutral", "general", confidence=0.25)
-        ]
+        priority = {"loss": 0, "distress": 1, "correction": 2}
+        return sorted(
+            found.values(),
+            key=lambda e: priority.get(e.kind, 3 if e.kind in SUPPORT else 4),
+        )[:8] or [Event("neutral", "general", confidence=0.25)]
 
 
 def interpret(raw: object, registry: Registry) -> Event:
@@ -160,14 +249,13 @@ def interpret(raw: object, registry: Registry) -> Event:
         raise ValueError("invalid event fields") from e
     if event.kind not in REACTIONS and event.kind not in registry:
         raise ValueError("unknown event")
-    if event.context == "quoted" or (
-        event.kind in ("insult", "criticism", "shout") and event.target != "assistant"
-    ):
-        return Event(
-            "report" if event.target == "user" else "neutral",
-            event.target,
-            confidence=event.confidence,
-            relevance=event.relevance,
-            intensity=event.intensity,
+    if event.context == "quoted":
+        return replace(event, kind="report" if event.target == "user" else "neutral")
+    if event.kind in SOCIAL and event.target != "assistant":
+        harm = event.kind in ("insult", "criticism", "betrayal", "shout")
+        return replace(
+            event, kind="report" if harm and event.target == "user" else "neutral"
         )
+    if event.kind == "insult" and event.context == "playful":
+        return replace(event, kind="tease")
     return event

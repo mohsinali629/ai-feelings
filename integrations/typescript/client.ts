@@ -39,23 +39,75 @@ export type Interaction = {
   };
 };
 export type Profile = { name: string; traits: Record<string, number> };
+export type Appraisal = Required<Signal> & {
+  prior_count: number;
+  significance: number;
+};
+export type Trace = {
+  activation: number;
+  updated: number;
+  duration: number;
+  intensity: number;
+  previous: number;
+  confidence: number;
+  relevance: number;
+  decay_rate: number;
+  trigger: string;
+  context: Required<Signal>["context"];
+  category: "emotion" | "experience" | "attitude" | "cognitive";
+  memory_refs: string[];
+};
+export type Dimensions = {
+  valence: number;
+  arousal: number;
+  dominance: number;
+};
+export type Summary = {
+  id: string;
+  time: number;
+  kinds: string[];
+  dimensions: Dimensions;
+  importance: number;
+  relevance: number;
+  recovery: number;
+};
+export type Memory = {
+  schema_version: 1;
+  profile: Profile;
+  time: number;
+  history: Summary[];
+  short_term: Summary[];
+  significant: Summary[];
+  recovery_history: Summary[];
+  long_term: Record<
+    string,
+    { count: number; time: number; importance: number }
+  >;
+} & Pick<State, "dimensions" | "relationship" | "traces" | "appraisals">;
+export type ExportData = Memory | { [K in keyof Memory]?: never };
 export type State = {
+  replayed: boolean;
   schema_version: 1;
   emotions: Record<string, number>;
   mood: string;
-  dimensions: Record<string, number>;
+  dimensions: Dimensions;
   response_guidance: string;
   voice_guidance: Voice;
   personality: string;
   expression: {
+    secondary_emotions: Record<string, number>;
+    intensity: number;
+    assertiveness: number;
+    verbosity: "concise" | "moderate";
+    precision: "standard" | "high";
     tone: string;
     warmth: number;
     primary_emotion: string;
     expressed: Record<string, number>;
   };
   relationship: Record<string, number>;
-  traces: Record<string, unknown>;
-  appraisals: Signal[];
+  traces: Record<string, Trace>;
+  appraisals: Appraisal[];
 };
 export class Feelings {
   constructor(
@@ -98,7 +150,7 @@ export class Feelings {
     return this.send<Profile>("personality", "PUT", { personality });
   }
   exportData() {
-    return this.send<Record<string, unknown>>("export");
+    return this.send<ExportData>("export");
   }
   forget() {
     return this.send<{ ok: boolean }>("memory", "DELETE");

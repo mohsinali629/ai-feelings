@@ -141,6 +141,7 @@ class Result:
     relationship: dict[str, float]
     appraisals: list[Data]
     personality: str
+    replayed: bool = False
 
     def to_dict(self) -> Data:
         return {"schema_version": 1, **asdict(self)}

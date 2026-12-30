@@ -53,7 +53,19 @@ class Tuning:
 def recommend(expr: Data, signals: set[str], audio: Audio, tune: Tuning) -> Data:
     quiet = expr["tone"] in ("gentle", "composed", "professional", "reflective")
     playful = expr["tone"] == "playful"
-    energy = expr["intensity"] if expr["tone"] in ("bright", "playful", "warm") else 0.0
+    compatible = {
+        "bright": ("joy", "excitement", "happiness", "enthusiasm"),
+        "playful": ("amusement", "joy"),
+        "warm": ("affection", "gratitude", "happiness", "satisfaction"),
+    }
+    shown = expr["expressed"]
+    energy = max(
+        (shown.get(k, 0.0) for k in compatible.get(expr["tone"], ())), default=0.0
+    )
+    hesitation = (
+        bool(signals & {"sarcasm", "confusion"}) and shown.get("confusion", 0) >= 0.03
+    )
+    relief = bool(signals & {"reassurance", "relief"}) and shown.get("relief", 0) >= 0.1
     # Carry residual arousal into later delivery without mirroring aggression.
     pace = -0.6 - 0.3 * expr["intensity"] if quiet else energy
     pace += 0.12 * (audio.speaking_rate - 0.5)
@@ -73,10 +85,16 @@ def recommend(expr: Data, signals: set[str], audio: Audio, tune: Tuning) -> Data
         "emphasis": "soft" if quiet else "animated" if energy > 0.3 else "light",
         "warmth": expr["warmth"],
         "excitement": energy,
-        "hesitation": "confusion" in signals,
+        "hesitation": hesitation and expr["tone"] not in {"professional", "gentle"},
         "calmness": bounded(0.9 - energy),
-        "laughter": tune.laughter and playful and "joke" in signals,
-        "sigh": tune.sighs and "relief" in signals and not quiet,
+        "laughter": tune.laughter
+        and playful
+        and "joke" in signals
+        and shown.get("amusement", 0) >= 0.1,
+        "sigh": tune.sighs
+        and relief
+        and not quiet
+        and not signals & {"apology", "joke", "tease"},
         "turn_delay_ms": 450 if space else 180,
         "yield_floor": bool(audio.interruptions),
     }

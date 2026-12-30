@@ -9,7 +9,7 @@
 from ai_feelings import EmotionalEngine, Event
 
 with EmotionalEngine("calm") as engine:
-    event = Event("insult", target="user", confidence=.85)
+    event = Event("insult", target="user", confidence=0.85)
     turn = engine.process("p1", session_id="room1", event=event)
     assert "empathy" in turn.emotions
     assert "hurt" not in turn.emotions

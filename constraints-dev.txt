@@ -1,0 +1,7 @@
+# Direct development tools used by the full local checks and CI.
+coverage==7.18.1
+mcp==1.30.0
+mypy==2.5.0
+ruff==0.17.8
+build==1.6.1
+playwright==1.66.1

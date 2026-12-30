@@ -42,7 +42,7 @@ def recover(state: Data, now: float, t: Data) -> float:
     for k, v in rel.items():
         base = 0 if k in ("familiarity", "caution") else 0.5
         rel[k] = bounded(base + (v - base) * 2 ** (-dt / 86400))
-    if dt >= 1800:
+    if state.get("history") and now - state["history"][-1]["time"] >= 1800:
         state["appraisals"] = []
     return round(total, 6)
 
@@ -85,7 +85,7 @@ def transition(
         appraisals.append(
             {**asdict(event), "prior_count": familiar, "significance": strength}
         )
-        if not strength:
+        if not strength or kind == "neutral":
             continue
         repair = {
             "apology": 0.3 + 0.55 * t["forgiveness"],
@@ -142,8 +142,9 @@ def transition(
             "importance": max(strength, long.get(kind, {}).get("importance", 0)),
         }
     state["appraisals"] = appraisals
+    evidence = any(a["significance"] and a["kind"] != "neutral" for a in appraisals)
     weight_sum = max(1.0, sum(x["intensity"] for x in traces.values()))
-    for axis in AXES:
+    for axis in AXES if evidence else ():
         target = (
             sum(getattr(registry[k], axis) * x["intensity"] for k, x in traces.items())
             / weight_sum

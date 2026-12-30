@@ -27,3 +27,5 @@ Network policy blocked PubMed, Crossref, publisher and several documentation dom
 ## Background references
 
 The model comparison also uses prior knowledge of the publications cited by DOI or title in the topic notes. Full texts of those publications were not independently retrieved here. Translate these findings into falsifiable software invariants such as isolation and bounded changes. Never label a coefficient as a measured human constant.
+
+See [reproduction instructions and stable source snapshots](REPRODUCTION.md) for dataset counts, retrieval scope and provenance.

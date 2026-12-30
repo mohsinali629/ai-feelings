@@ -47,6 +47,7 @@ for (const [label, text] of Object.entries(scenarios)) {
   const b = document.createElement("button");
   b.textContent = label;
   b.onclick = () => {
+    revision++;
     $("message").value = text;
     document.querySelector("form").requestSubmit();
   };
@@ -61,7 +62,7 @@ async function refresh(result) {
   const r = result || (await api("state")),
     v = r.voice_guidance;
   $("raw").textContent = JSON.stringify(r, null, 2);
-  $("persona").value = r.personality;
+  if (!pendingProfiles) $("persona").value = r.personality;
   $("mood").textContent = r.mood;
   $("guidance").textContent = r.response_guidance;
   $("bars").replaceChildren();
@@ -144,33 +145,97 @@ function schedule(task) {
     })
     .catch((e) => ($("error").textContent = e.message));
 }
+let pendingProfiles = 0;
+let revision = 0;
+const input = $("message");
+input.oninput = () => revision++;
+const turns = new Map();
+
+function showRetries() {
+  $("retry").replaceChildren();
+  for (const [id, turn] of turns) {
+    if (turn.pending) continue;
+    const button = node("button", "Retry turn " + id.slice(0, 6));
+    button.onclick = () => submit(turn);
+    $("retry").append(button);
+  }
+}
+
+function submit(turn) {
+  if (turn.pending) return;
+  turn.pending = true;
+  turns.set(turn.body.event_id, turn);
+  showRetries();
+  schedule(async () => {
+    let result;
+    try {
+      result = await api("interactions", "POST", turn.body);
+    } catch (err) {
+      turn.pending = false;
+      showRetries();
+      throw err;
+    }
+    turns.delete(turn.body.event_id);
+    showRetries();
+    if (revision === turn.revision && input.value === turn.body.message) {
+      input.value = "";
+      revision++;
+    }
+    try {
+      await refresh(result);
+    } catch {
+      throw Error("Turn saved. Reload to refresh the display.");
+    }
+  });
+}
+
 document.querySelector("form").onsubmit = (e) => {
   e.preventDefault();
-  const message = $("message").value;
+  const message = input.value;
   if (!message.trim()) return;
   const interruptions = Number($("interrupt").checked);
-  $("message").value = "";
-  schedule(async () =>
-    refresh(
-      await api("interactions", "POST", { message, audio: { interruptions } }),
-    ),
+  const previous = Array.from(turns.values()).find(
+    (t) =>
+      t.revision === revision &&
+      t.body.message === message &&
+      t.body.audio.interruptions === interruptions,
   );
+  if (previous) return submit(previous);
+  if (turns.size >= 8) {
+    $("error").textContent =
+      "Finish pending turns or reset before sending more.";
+    return;
+  }
+  submit({
+    revision,
+    body: { message, audio: { interruptions }, event_id: crypto.randomUUID() },
+  });
 };
-$("persona").onchange = () =>
+$("persona").onchange = () => {
+  const personality = $("persona").value;
+  pendingProfiles++;
   schedule(async () => {
-    await api("personality", "PUT", { personality: $("persona").value });
+    try {
+      await api("personality", "PUT", { personality });
+    } finally {
+      pendingProfiles--;
+    }
     await refresh();
   });
-$("clear").onclick = () =>
+};
+function clearMemory(reset) {
+  const cutoff = revision++;
   schedule(async () => {
-    await api("memory", "DELETE");
+    await api(reset ? "reset" : "memory", reset ? "POST" : "DELETE");
+    for (const [id, t] of turns) if (t.revision <= cutoff) turns.delete(id);
+    showRetries();
+    if (reset && revision === cutoff + 1) {
+      $("interrupt").checked = false;
+      input.value = "";
+    }
     await refresh();
   });
-$("reset").onclick = () =>
-  schedule(async () => {
-    await api("reset", "POST");
-    $("interrupt").checked = false;
-    $("message").value = "";
-    await refresh();
-  });
+}
+$("clear").onclick = () => clearMemory(false);
+$("reset").onclick = () => clearMemory(true);
 schedule(() => refresh());

@@ -1,5 +1,5 @@
-include *.md CITATION.cff
-recursive-include docs *.md *.png
+include *.md CITATION.cff constraints-dev.txt
+recursive-include docs *.md *.png *.py
 recursive-include prompts *.md
 recursive-include examples *.py *.json
 recursive-include tests *.py *.txt

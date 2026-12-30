@@ -20,3 +20,7 @@ Work sequentially. Each milestone requires checking behavior, duplication, docum
 16. Release — install a wheel offline, verify examples, document limits and leave publication to maintainers.
 
 Local milestones executed. See PROJECT_STATUS.md for checks and remaining external validation. No publication included.
+
+## Audit follow-up
+
+The [numbered ledger](docs/AUDIT_LEDGER.md) tracks the repair order, regression evidence and limits for the current checkout. Next steps outside this local task are owner review of the changes, authorized cross-platform CI, native-speaker review and controlled live renderer evaluation. No automatic release step is configured.

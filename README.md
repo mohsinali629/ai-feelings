@@ -6,6 +6,8 @@ Python 3.11+ · Apache-2.0 · No runtime dependencies for the core · No keys or
 
 AI-Feelings simulates behavior. It has no subjective feelings, consciousness or capacity for suffering.
 
+The [published v0.1.0 release](https://github.com/mohsinali629/ai-feelings/releases/tag/v0.1.0) predates the [audit fixes](docs/AUDIT_LEDGER.md). Use this checkout to evaluate the changes. See the [activation and language tables](docs/REACHABILITY.md) for the exact scope of the rules.
+
 ## Try it locally
 
 From this checkout, in a virtual environment, run the following commands.

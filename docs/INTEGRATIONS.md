@@ -9,11 +9,21 @@ See [examples/voice.py](../examples/voice.py). Create a VoiceSession per speaker
 ```python
 from ai_feelings import Audio, render_options
 
+
 def on_final(session, turn_id, text):
-    result = session.receive(turn_id, text, final=True,
-        audio=Audio(loudness=.8, pitch_variation=.4, speaking_rate=.6,
-                    silence_ms=300, interruptions=0))
-    if result is None:
+    result = session.receive(
+        turn_id,
+        text,
+        final=True,
+        audio=Audio(
+            loudness=0.8,
+            pitch_variation=0.4,
+            speaking_rate=0.6,
+            silence_ms=300,
+            interruptions=0,
+        ),
+    )
+    if result is None or result.replayed:
         return None
     return result.response_guidance, render_options(result, "openai_realtime")
 ```
@@ -75,3 +85,35 @@ import { Feelings } from "./integrations/typescript/client.js";
 const api = new Feelings(process.env.AI_FEELINGS_TOKEN);
 console.log((await api.process({message: "Thanks!"})).response_guidance);
 ```
+
+## Local repair examples and evidence
+
+| Path | Persistence | Execution per turn | Audio | Evidence |
+|---|---|---|---|---|
+| Python SDK | Optional SQLite | Host calls once per final | Advisory fields | Local tests |
+| Injected host example | In memory | Serialized receive and delivery callbacks | Fake playback and text fallback | Local cancellation and retry tests |
+| REST and typed Node client | Optional service database | Client request | Fields only | Loopback transport and strict compilation |
+| MCP stdio | Optional process database | Conditional tool call | Fields only | Real local client and subprocess |
+| Scripted studio | In memory | Manual submission | Displays cues only | Chromium tests |
+| Prompt templates | Host context only | Host-dependent | Unverified | File parity only |
+| Provider APIs | Provider-dependent | Host-dependent | Backend-dependent | [Documentation review](research/INTEGRATION_FEASIBILITY.md) only |
+
+Run `python examples/voice.py` for a complete simulated loop. Inject a host that receives message and style as separate arguments. Pass a renderer that accepts the response and a dictionary of supported controls, and a cancellation function that flushes current output. Deliver callbacks on the same serialized loop. Each successful ticket is consumed once. A newer final or interruption invalidates outstanding tickets. Use separate host instances and dedicated scopes per conversation. This example uses synthetic IDs and no real media.
+
+With the local REST service running and the token in your shell, submit synthetic structured data.
+
+```sh
+curl -fsS -H "Authorization: Bearer $AI_FEELINGS_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"event_id":"sample-1","event":{"kind":"success","target":"user"},"audio":{"speaking_rate":0.6}}' \
+  http://127.0.0.1:8765/v1/interactions
+```
+
+For TypeScript, import the checked-in ESM client as above and use `const turn = await api.process({event_id:"ts-1", event:{kind:"joy"}})`. Check `turn.replayed` before consuming `turn.voice_guidance`. See the [typed consumer](../integrations/typescript/consumer.ts).
+
+For an authorized MCP client, launch `ai-feelings-mcp` as a local subprocess and invoke `process_interaction` with the following arguments. Text-only calls remain supported. The adapter binds identity and validates audio and event fields.
+
+```json
+{"event_id":"mcp-1","event":{"kind":"loss","target":"user"},"audio":{"interruptions":1}}
+```
+
+For prompt-only use, paste [universal.md](../prompts/universal.md) into authorized context. Neither durable state nor automatic code execution follows from pasting text. No provider, device, microphone, listener or consumer voice integration was exercised. Muse remains unidentified.

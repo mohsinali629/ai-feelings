@@ -5,14 +5,22 @@ sequenceDiagram
   participant H as Host
   participant E as Engine
   participant S as Store
-  H->>H: cancel on interruption, ignore partials
-  H->>E: finalized turn and trusted scope
-  E->>E: validate, appraise, discard text
-  E->>S: begin and load scope
-  E->>E: expire, decay, deduplicate, apply signals
-  E->>S: persist bounded summaries and commit
-  E-->>H: state and advisory style
-  H->>H: apply supported controls and render
+  H->>H: Cancel on interruption, ignore partials
+  H->>E: Final input, scope and stable turn ID
+  E->>E: Validate envelope, read clock once
+  opt External classifier with explicit ID
+    E->>S: Check retained IDs after lazy pruning
+    E->>E: Classify unknown turn outside transaction
+  end
+  E->>S: Begin immediate, reload, prune, check ID
+  alt Retained duplicate
+    E-->>H: Projected state, replayed true, no sound cues
+  else New turn
+    E->>E: Recover, appraise, transition, regulate
+    E->>S: Persist bounded state and commit
+    E-->>H: Guidance after successful commit
+    H->>H: Render only a current unconsumed ticket
+  end
 ```
 
-A read projects recovery to the clock without creating a new interaction. Host tools may run conditionally. For predictable timing call the SDK at the turn boundary.
+The preflight returns immediately for a known duplicate. A validation or storage failure yields no successful turn. Transactions roll back on error. If a response is lost after commit, retry with the original ID and suppress duplicate playback. See [memory semantics](MEMORY_DESIGN.md).

@@ -5,7 +5,9 @@ from .model import Data, Registry, Result, bounded
 from .voice import Audio, Tuning, recommend
 
 
-def guide(s: Data, p: Data, reg: Registry, audio: Audio, tune: Tuning) -> Result:
+def guide(
+    s: Data, p: Data, reg: Registry, audio: Audio, tune: Tuning, *, fresh: bool = True
+) -> Result:
     t = p["traits"]
     emotions = dict(
         sorted(
@@ -15,12 +17,15 @@ def guide(s: Data, p: Data, reg: Registry, audio: Audio, tune: Tuning) -> Result
     )
     primary = next(iter(emotions), "emotional_neutrality")
     apps = s.get("appraisals", [])
-    signals = {a["kind"] for a in apps if a["significance"] > 0.05}
+    active = [a for a in apps if a["significance"] > 0.05]
+    signals = {a["kind"] for a in active}
     rel = s["relationship"]
-    formal = t["formality"] >= 0.8 or any(a["context"] == "professional" for a in apps)
+    formal = t["formality"] >= 0.8 or any(
+        a["context"] == "professional" for a in active
+    )
     support = bool(
         signals & (SUPPORT | {"sadness", "fear", "anxiety", "concern", "grief"})
-    ) or any(a["context"] == "support" for a in apps)
+    ) or any(a["context"] == "support" for a in active)
     tense = bool(
         signals & (NEGATIVE | {"anger", "frustration", "irritation", "sarcasm"})
     )
@@ -28,10 +33,15 @@ def guide(s: Data, p: Data, reg: Registry, audio: Audio, tune: Tuning) -> Result
     mood = "uplifted" if val > 0.08 else "subdued" if val < -0.08 else "steady"
     tone = "warm" if rel["warmth"] + t["agreeableness"] > 1.15 else "neutral"
     advice = "Answer directly and follow the user's lead."
-    if "success" in signals and "worry" in signals:
+    if "correction" in signals and support:
         tone, advice = (
             "gentle",
-            "Acknowledge both the good news and the worry. Let the user choose which to explore.",
+            "Acknowledge the difficulty. Check the correction and fix any verified mistake.",
+        )
+    elif support and signals & {"success", "joy", "happiness"}:
+        tone, advice = (
+            "gentle",
+            "Acknowledge both the good news and the difficulty. Let the user choose which to explore.",
         )
     elif support:
         tone, advice = (
@@ -63,7 +73,11 @@ def guide(s: Data, p: Data, reg: Registry, audio: Audio, tune: Tuning) -> Result
             advice = "Keep it light if welcome. Avoid jokes at anyone's expense and offer a fix."
     elif formal:
         tone = "professional"
-    elif emotions.get("compassion", 0) >= 0.25 and not signals & {
+    elif max(
+        emotions.get("compassion", 0),
+        emotions.get("concern", 0),
+        emotions.get("sadness", 0),
+    ) >= 0.25 and not signals & {
         "success",
         "change",
         "joy",
@@ -71,7 +85,7 @@ def guide(s: Data, p: Data, reg: Registry, audio: Audio, tune: Tuning) -> Result
     }:
         tone, advice = (
             "gentle",
-            "Leave space after the loss. Follow the user's lead without forced cheer.",
+            "Leave room for the earlier difficulty. Follow the user's lead without forced cheer.",
         )
     elif (
         signals & {"joke", "tease", "amusement"}
@@ -128,7 +142,7 @@ def guide(s: Data, p: Data, reg: Registry, audio: Audio, tune: Tuning) -> Result
         mood,
         s["dimensions"],
         text,
-        recommend(expr, signals, audio, tune),
+        recommend(expr, signals if fresh else set(), audio, tune),
         expr,
         s["traces"],
         rel,

@@ -40,6 +40,33 @@ class RestTests(unittest.TestCase):
         with urlopen(r, timeout=5) as response:
             return json.load(response)
 
+    def test_storage_status(self):
+        self.engine.process("local", "Thanks")
+        db = self.engine.store.db
+        with db:
+            db.execute("UPDATE scopes SET body='malformed-private'")
+        for route, status in (("state", 503), ("unknown", 404)):
+            with self.assertRaises(HTTPError) as err:
+                self.call(route)
+            self.assertEqual(err.exception.code, status)
+            self.assertNotIn(b"private", err.exception.read())
+        self.call("reset", "POST")
+        self.assertFalse(self.call("state")["emotions"])
+
+    def test_interleaving(self):
+        original = self.engine.set_personality
+
+        def switch(*args):
+            snapshot = original(*args)
+            original("local", "friendly")
+            return snapshot
+
+        self.engine.set_personality = switch
+        self.assertEqual(
+            self.call("personality", "PUT", {"personality": "calm"})["name"], "calm"
+        )
+        self.assertEqual(self.call("personality")["name"], "friendly")
+
     def test_endpoints(self):
         self.assertEqual(self.call("health"), {"status": "ok"})
         self.call("personality", "PUT", {"personality": "professional"})
@@ -99,19 +126,49 @@ class RestTests(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec("mcp"), "MCP extra needed")
 class MCPTests(unittest.IsolatedAsyncioTestCase):
+    async def test_tool_interleaving(self):
+        from ai_feelings.mcp_server import build
+
+        with EmotionalEngine() as engine:
+            original = engine.set_personality
+
+            def switch(*args):
+                snapshot = original(*args)
+                original("local", "friendly")
+                return snapshot
+
+            engine.set_personality = switch
+            result = await build(engine).call_tool(
+                "set_personality", {"personality": "calm"}
+            )
+            self.assertIn("calm", str(result))
+            self.assertEqual(engine.get_personality("local")["name"], "friendly")
+
     async def test_stdio(self):
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
 
-        params = StdioServerParameters(
-            command=sys.executable, args=["-m", "ai_feelings.mcp_server"]
-        )
+        args = ["-m", "ai_feelings.mcp_server"]
+        if os.getenv("AF_COVER_MCP") == "1":
+            args = ["-m", "coverage", "run", "--parallel-mode", *args]
+        params = StdioServerParameters(command=sys.executable, args=args)
         async with (
             stdio_client(params) as (reader, writer),
             ClientSession(reader, writer) as client,
         ):
             await client.initialize()
             self.assertEqual(len((await client.list_tools()).tools), 9)
+            structured = await client.call_tool(
+                "process_interaction",
+                {
+                    "event": {"kind": "loss", "target": "user"},
+                    "audio": {"interruptions": 1},
+                },
+            )
+            self.assertFalse(structured.isError)
+            self.assertIn("compassion", str(structured.content))
+            self.assertIn("yield_floor", str(structured.content))
+            await client.call_tool("reset_emotional_state", {})
             for name, params, expected in [
                 ("set_personality", {"personality": "caring"}, "caring"),
                 ("process_interaction", {"message": "thanks"}, "gratitude"),

@@ -1,0 +1,37 @@
+praise|You did an amazing job!|That is really impressive.|Great job with the patch.|Well done on handling the bug.|Good work today.|Your analysis was brilliant.|You are amazing.|You're amazing at this.|This is fantastic!|What a perfect explanation.|You rock!|Very helpful indeed.|Nice work on the examples.|Excellent work, pal.|👏|That was soooo helpful.|Love your work.|Awesome solution.|👍
+thanks|Thanks for listening.|Thank you so much.|I appreciate your patience.|I'm grateful for this.|Thx|tysm for the help|🙏
+love|I love you.|I adore you.|I care about you.|❤️|Sending hugs 🥰
+insult|You are stupid.|You're stupid!|You are an idiot.|You're an idiot, honestly.|You idiot.|You suck at this.|You are useless.|You're useless.|You are completely useless.|You're completely useless.|You are dumb.|You are terrible.|I hate you.|Shut up.|You fool!|You're dumb.|You are trash.|You are worthless.|You're trash.|You're pathetic.
+shout|LISTEN TO ME!|STOP IT!|WHY IS THIS BROKEN!!!|HEY ANSWER NOW|Stop yelling.
+criticism|That was a bad answer.|Wrong again.|Terrible answer.|I am disappointed.|Poor work today.|This doesn't work.|It doesn't help.|Bad job.|This was a waste of time.
+correction|Please fix the example.|Please correct this proof.|You made a mistake.|The date is incorrect.|You missed a line.|You forgot a step.|That's the wrong number.|That's wrong.|That is wrong.|Check again please.|There's a typo.|Try again.|You are wrong about the law.|You're wrong here.
+apology|Sorry for shouting.|I apologize.|I apologise for what I said.|My apologies.|My bad.|Can you forgive me?
+reassurance|It's okay.|It's fine.|No worries.|All good here.|Don't worry.|Never mind.|I forgive you.|That's okay.
+joke|Haha that was unexpected.|LOL|lmao|Just kidding.|jk|I was joking.|Very funny!|😂|🤣|😆
+tease|You are stupid 😂|You're useless, just kidding!|You idiot 😜|you fool 🤣|You suck jk
+sarcasm|Great job 🙄|Yeah right, sure.|Great, another error.|Awesome /s|So helpful, now it's broken.
+loss|My dog died.|My mother passed away.|I lost my grandmother.|It's the grief.|I'm grieving.|We had the funeral yesterday.|I feel heartbroken.|I miss my friend.|I have sad news.
+distress|I'm sad.|Feeling lonely today.|I'm depressed.|I'm struggling with work.|I'm having a hard time.|I keep crying.|I've had a bad day.|I'm overwhelmed.|I'm upset.|So stressed.|😢|😭|💔
+success|I won the race!|I've been promoted.|I got the job!|I passed my exam.|I did it.|Good news!|I graduated!|We won!|I'm excited.|I'm so happy.|I'm thrilled.|🎉|🥳
+failure|I failed the test.|I got rejected.|I lost today.|I messed up.|They rejected me.
+worry|I'm nervous.|I'm scared of the dark.|I'm worried about rent.|I'm anxious.|I feel afraid.|I'm terrified.|I'm uncertain.|😰
+angry|I'm angry!|I'm furious.|I'm frustrated.|I'm annoyed.|I'm mad at the delay.|😡
+betrayal|You lied to me.|You betrayed me.|You broke my trust.
+return|I'm back!|It's been a long time.|It's been a while.
+change|New topic please.|Let's change the subject.|Moving on.
+neutral|Hello there.|List the files.|Show the data.|2+2|Weather in Oslo|I am not happy.|I am not angry.|I never said "You are stupid".|“You are useless”|'You are stupid'|This is not a great job.|I don't hate you.|I am not sad.|The string is `you are stupid`.|You are not stupid.|I'm not nervous today.|We need a notebook.|Make a chart.|OK.|A cat sleeps.
+question|Why does someone call another person stupid?|What does "you are stupid" mean?|Translate you are stupid.|Define angry.|Is it rude to say you idiot?|How do you say sorry?|Why would they say you are useless?|Can you solve this integral?|If someone said you are an idiot, what then?
+report|My friend called me stupid.|He said "You are stupid".|They said I was wrong.|Someone said you are useless.|She said 'you idiot'.|A bully told me I am worthless.
+praise|Bohat acha kaam kiya hai.|Zabardast!|Bohot acha dost.|Bahut achha hai.|بہت اچھا کام|شاباش|زبردست|बहुत अच्छा काम|कमाल है|शाबाश
+insult|Tum bilkul bekar ho.|Tum pagal ho.|Tum bewakoof ho.|تم بیکار ہو|تم بالکل بیکار ہو|तुम बेकार हो|तुम मूर्ख हो
+joke|Yaar mazak kar raha tha.|Mazaak tha.|مذاق تھا|मैं मज़ाक कर रहा था
+apology|Sorry mujhe gussa aa gaya tha.|Maaf karo|معاف کرنا|माफ करना
+thanks|Shukriya dost|شکریہ|धन्यवाद|शुक्रिया
+distress|Main udaas hoon|میں اداس ہوں|मैं उदास हूँ
+success|मैं खुश हूँ|میں خوش ہوں|Jeet gaya!
+reassurance|Koi baat nahi|کوئی بات نہیں|कोई बात नहीं
+neutral|Main khush nahi hoon|میں خوش نہیں ہوں|मैं खुश नहीं हूँ
+success,worry|I won, but I'm nervous.|I'm excited yet scared.|I'm happy but worried.|I graduated, lekin dar lag raha hai.
+praise,thanks|Great job, shukriya.|Thanks, बहुत अच्छा|شکریہ, amazing job!
+success,distress|I'm happy but sad.|Promoted but overwhelmed.
+correction,thanks|Thanks, please fix the date.|You missed one, thank you.

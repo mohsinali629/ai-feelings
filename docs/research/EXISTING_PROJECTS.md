@@ -1,0 +1,9 @@
+# Prior art and reuse review
+
+The [GAIPS toolkit](https://github.com/GAIPS/FAtiMA-Toolkit) splits emotional appraisal from decision-making and reports applications including SUECA, a social card-playing robot. Its focus is authored characters. A smaller middleware library can leave decisions entirely with the host.
+
+[Generative Agents](https://github.com/joonspk-research/generative_agents) illustrates replay with paired environment and simulation servers. [EmpatheticDialogues](https://github.com/facebookresearch/EmpatheticDialogues) includes Transformer and BERT retrieval workflows. [SpeechBrain](https://github.com/speechbrain/speechbrain) supplies recipes for emotion classification and diarization. These are valuable where model training or generation is the objective. Here the gap is an offline contract shared by text and streaming hosts, with no model provisioning.
+
+[VADER](https://github.com/cjhutto/vaderSentiment) shows the value of explicit, inspectable modifiers. [inteRact](https://github.com/ekmaloney/inteRact) uses cultural meanings for event-level analysis. Their tasks differ. Combining a polarity lexicon and a cultural dictionary would still leave uncertainty about who said what.
+
+[openSMILE](https://github.com/audeering/opensmile-python) describes restrictions on commercial use. [Audeering's speech model](https://github.com/audeering/w2v2-how-to) specifies CC BY-NC-SA, and [OpenFace](https://github.com/TadasBaltrusaitis/OpenFace) flags separate training data terms. A public repository alone does not confer unrestricted reuse rights. Consult each license before optional downstream deployment. No third-party research code, data files or trained parameters are imported. This comparison reviews documentation and examples, without a comparative execution or legal audit.

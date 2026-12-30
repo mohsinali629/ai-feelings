@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI-Feelings · Simulation studio</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="10" fill="#294e40" />
+          <path
+            d="M6 16h4l3-7 5 14 3-7h5"
+            fill="none"
+            stroke="#d6f59b"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+          /></svg
+        >AI-Feelings</strong
+      ><span class="online">Local simulation</span>
+    </header>
+    <main>
+      <section class="heading">
+        <div>
+          <small>INTERACTION LAB</small>
+          <h1>Simulation studio</h1>
+        </div>
+        <label
+          >Personality
+          <select id="persona"></select
+        ></label>
+      </section>
+      <div class="columns">
+        <div class="stack">
+          <article>
+            <h2>Conversation</h2>
+            <p>
+              Explore a scenario or write a message. No model or microphone is
+              connected.
+            </p>
+            <div id="scenarios"></div>
+            <form>
+              <textarea
+                maxlength="4096"
+                required
+                id="message"
+                aria-label="Message"
+                placeholder="Try “You did an amazing job!”"
+              ></textarea>
+              <div class="row">
+                <label
+                  ><input type="checkbox" id="interrupt" /> Interrupted
+                  turn</label
+                ><button class="primary">Simulate turn →</button>
+              </div>
+            </form>
+            <div id="error" role="alert"></div>
+            <div id="reply" hidden>
+              <small>SIMULATED EXAMPLE REPLY</small>
+              <p id="example"></p>
+            </div>
+          </article>
+          <article>
+            <h2>Emotional history</h2>
+            <div class="legend">● Valence <span>● Arousal</span></div>
+            <svg
+              id="graph"
+              role="img"
+              aria-label="Valence and arousal by turn"
+              viewBox="0 0 400 110"
+            ></svg>
+            <ol id="history"></ol>
+            <div class="row">
+              <button id="clear">Forget memory</button
+              ><button id="reset">Reset all</button>
+            </div>
+          </article>
+        </div>
+        <div class="stack">
+          <article class="state">
+            <small>CURRENT MOOD</small>
+            <h2 id="mood" aria-live="polite"></h2>
+            <div id="bars"></div>
+          </article>
+          <article>
+            <h2>Voice direction</h2>
+            <div id="metrics"></div>
+            <p id="cues"></p>
+            <small>RESPONSE INSTRUCTIONS</small>
+            <p id="guidance"></p>
+          </article>
+          <details>
+            <summary>Raw JSON</summary>
+            <pre id="raw"></pre>
+          </details>
+        </div>
+      </div>
+      <footer>
+        All emotions are simulated. This demo keeps summaries in memory until
+        reset or server shutdown.
+      </footer>
+    </main>
+  </body>
+</html>

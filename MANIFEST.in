@@ -1,0 +1,9 @@
+include *.md CITATION.cff
+recursive-include docs *.md *.png
+recursive-include prompts *.md
+recursive-include examples *.py *.json
+recursive-include tests *.py *.txt
+recursive-include benchmarks *.py *.md
+recursive-include integrations *.js *.ts *.json *.mjs
+recursive-include personalities *.json
+recursive-include language_packs *.json

@@ -1,0 +1,21 @@
+{
+ "praise":["amazing job","great job","well done","good job","excellent work","fantastic","you're amazing","you are amazing","brilliant","awesome","great work","good work","amazing work","very helpful","so helpful","you're helpful","you are helpful","you rock","nice work","love your work","perfect","impressive","👍","👏"],
+ "thanks":["thank you","thanks","thx","tysm","appreciate","grateful","🙏"],
+ "love":["love you","adore you","care about you","❤️","❤","💕","🥰"],
+ "insult":["you are stupid","you're stupid","you are an idiot","you're an idiot","you idiot","you suck","you are useless","you're useless","you are completely useless","you're completely useless","you are dumb","you are terrible","hate you","shut up","you fool","you're dumb","you are trash","you are worthless","you're trash","you're pathetic"],
+ "shout":["stop yelling","stop it","listen to me"],
+ "criticism":["bad answer","wrong again","terrible answer","disappointed","poor work","doesn't work","doesn't help","bad job","waste of time"],
+ "correction":["please fix","please correct","you made a mistake","incorrect","you missed","you forgot","wrong number","that's wrong","that is wrong","check again","typo","try again","you are wrong","you're wrong"],
+ "apology":["sorry","apologize","apologise","my apologies","my bad","forgive me"],
+ "reassurance":["it's okay","it's fine","no worries","all good","don't worry","never mind","i forgive you","that's okay"],
+ "joke":["haha","lol","lmao","just kidding","jk","joking","funny","😂","🤣","😆"],
+ "loss":["died","passed away","lost my","grief","grieving","funeral","heartbroken","miss my","sad news","my loss"],
+ "distress":["sad","lonely","depressed","struggling","having a hard time","crying","bad day","overwhelmed","upset","stressed","😢","😭","💔"],
+ "success":["i won","promoted","got the job","passed my","i did it","good news","i passed","i graduated","we won","excited","happy","thrilled","🎉","🥳"],
+ "failure":["i failed","got rejected","i lost","i messed up","rejected me"],
+ "worry":["nervous","scared","worried","anxious","afraid","terrified","uncertain","😰"],
+ "angry":["angry","furious","frustrated","annoyed","mad at","😡"],
+ "betrayal":["you lied","betrayed me","broke my trust"],
+ "return":["i'm back","long time","been a while"],
+ "change":["new topic","change the subject","moving on"]
+}

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased audit fixes
+## [0.1.1](https://github.com/mohsinali629/ai-feelings/releases/tag/v0.1.1) · 2026-12-30
 
 - Preserve event time on retries, validate identities before optional classification and return atomic personality snapshots.
 - Enforce retention, stricter history limits and reference cleanup across reads and writes. Support exact reset even for unreadable state.

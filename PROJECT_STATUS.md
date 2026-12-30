@@ -24,4 +24,4 @@ On 2026-12-30 UTC the owner authorized the original GitHub push and [release](ht
 
 ## Local audit follow-up
 
-See [the repair ledger](docs/AUDIT_LEDGER.md) for separate baseline, regression, coverage, browser and packaging results. The audit fixes are unreleased. Check the [main branch workflow](https://github.com/mohsinali629/ai-feelings/actions/workflows/ci.yml?query=branch%3Amain) for the platform results associated with each commit.
+See [the repair ledger](docs/AUDIT_LEDGER.md) for separate baseline, regression, coverage, browser and packaging results. Version 0.1.1 includes all 26 fixes from b74fbf5, which passed [all nine jobs](https://github.com/mohsinali629/ai-feelings/actions/runs/52855128581). Check the [main branch workflow](https://github.com/mohsinali629/ai-feelings/actions/workflows/ci.yml?query=branch%3Amain) for the platform results associated with each commit.

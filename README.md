@@ -1,5 +1,7 @@
 # AI-Feelings
 
+[![PyPI version](https://img.shields.io/pypi/v/ai-feelings.svg)](https://pypi.org/project/ai-feelings/)
+
 **Offline emotional simulation for text and voice assistants.** Give an existing conversation loop a consistent style, a memory of recent interactions and practical delivery cues. Your host still understands the message, generates the answer and decides what is safe to do.
 
 Python 3.11+ · Apache-2.0 · No runtime dependencies for the core · No keys or model downloads
@@ -8,7 +10,7 @@ AI-Feelings simulates behavior. It has no subjective feelings, consciousness or 
 
 ## Install
 
-After verifying the [PyPI release provenance](https://pypi.org/project/ai-feelings/0.1.2/), install in a virtual environment. If unavailable, use the source instructions below.
+Install [AI-Feelings from PyPI](https://pypi.org/project/ai-feelings/) in a virtual environment with Python 3.11 or newer.
 
 ```sh
 python -m pip install ai-feelings==0.1.2

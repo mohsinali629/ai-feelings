@@ -6,9 +6,18 @@ Python 3.11+ · Apache-2.0 · No runtime dependencies for the core · No keys or
 
 AI-Feelings simulates behavior. It has no subjective feelings, consciousness or capacity for suffering.
 
-[Download v0.1.1](https://github.com/mohsinali629/ai-feelings/releases/tag/v0.1.1) for all [26 audit fixes](docs/AUDIT_LEDGER.md). Follow the [installation guide](docs/INSTALLATION.md) to install the wheel offline. See the [activation and language tables](docs/REACHABILITY.md) for the exact scope of the rules.
+## Install
 
-## Try it locally
+After verifying the [PyPI release provenance](https://pypi.org/project/ai-feelings/0.1.2/), install in a virtual environment. If unavailable, use the source instructions below.
+
+```sh
+python -m pip install ai-feelings==0.1.2
+ai-feelings-demo
+```
+
+For MCP support, install `"ai-feelings[mcp]==0.1.2"`. See the [installation guide](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/INSTALLATION.md) to install the wheel offline. See the [activation and language tables](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/REACHABILITY.md) for the exact scope of the rules.
+
+## Run from source
 
 From this checkout, in a virtual environment, run the following commands.
 
@@ -20,7 +29,7 @@ ai-feelings-demo
 
 Open the private local URL printed by the last command. Try **Praise → Conflict → Apology → Good news** and watch residual hurt coexist with joy. The conversation samples are scripted. No text or audio leaves the demo.
 
-![Simulation studio after a four-turn exchange](docs/studio.png)
+![Simulation studio after a four-turn exchange](https://raw.githubusercontent.com/mohsinali629/ai-feelings/v0.1.2/docs/studio.png)
 
 ## Use the engine
 
@@ -35,34 +44,25 @@ with EmotionalEngine(personality="friendly", memory="sqlite") as engine:
     print(result.voice_guidance)
 ```
 
-This opts into a local SQLite file. Omit `memory="sqlite"` for an ephemeral session. Use opaque user and session IDs selected by your application. See [privacy controls](PRIVACY.md).
+This opts into a local SQLite file. Omit `memory="sqlite"` for an ephemeral session. Use opaque user and session IDs selected by your application. See [privacy controls](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/PRIVACY.md).
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Final turn or host event] --> B[Appraisal]
-  B --> C[Named traces and dimensional mood]
-  D[Personality] --> C
-  C <--> E[Scoped SQLite summaries]
-  C --> F[Expression limits]
-  F --> G[Text guidance]
-  F --> H[Voice cues]
-```
+The engine uses appraisal rules to update emotion and mood, applies personality and expression limits, then returns text guidance and voice cues. Optional SQLite storage keeps summaries separate by user and session.
 
 - **44 named experiences**, 14 personalities, 16 style controls and configurable recovery.
 - **Four phrase packs** for English, Urdu, Roman Urdu and Hindi. Supply structured events or an optional classifier when meaning is ambiguous.
 - **Voice turns** with interruption callbacks, replay protection and recommendations for pitch, pace, emphasis, pauses, laughter and more. Connect your own renderer.
-- **Integration options** include Python, loopback REST, a typed JavaScript client, optional MCP stdio tools and [prompt templates](prompts/). The [compatibility matrix](docs/research/INTEGRATION_FEASIBILITY.md) distinguishes official API capabilities from consumer products. No automatic execution in a third-party assistant is promised.
+- **Integration options** include Python, loopback REST, a typed JavaScript client, optional MCP stdio tools and [prompt templates](https://github.com/mohsinali629/ai-feelings/tree/v0.1.2/prompts/). The [compatibility matrix](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/research/INTEGRATION_FEASIBILITY.md) distinguishes official API capabilities from consumer products. No automatic execution in a third-party assistant is promised.
 
 ## Evidence and limits
 
-[Research notes](docs/research/RESEARCH_CONCLUSION.md) compare appraisal, dimensional, categorical and regulation theories. The model uses engineering heuristics. It cannot reliably infer human emotion from words, pitch or loudness. The [tests](tests/) exercise synthetic scenarios. See [measurements](benchmarks/RESULTS.md), [known limitations](KNOWN_LIMITATIONS.md) and [human evaluation plan](docs/HUMAN_EVALUATION.md).
+[Research notes](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/research/RESEARCH_CONCLUSION.md) compare appraisal, dimensional, categorical and regulation theories. The model uses engineering heuristics. It cannot reliably infer human emotion from words, pitch or loudness. The [tests](https://github.com/mohsinali629/ai-feelings/tree/v0.1.2/tests/) exercise synthetic scenarios. See [measurements](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/benchmarks/RESULTS.md), [known limitations](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/KNOWN_LIMITATIONS.md) and [human evaluation plan](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/HUMAN_EVALUATION.md).
 
 ## Guides
 
-[Installation and offline use](docs/INSTALLATION.md) · [Five-minute tutorial](docs/QUICKSTART.md) · [API](docs/API.md) · [Real-time voice and integrations](docs/INTEGRATIONS.md) · [Personalities and packs](docs/CUSTOMIZATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+[Installation and offline use](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/INSTALLATION.md) · [Five-minute tutorial](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/QUICKSTART.md) · [API](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/API.md) · [Real-time voice and integrations](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/INTEGRATIONS.md) · [Personalities and packs](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/CUSTOMIZATION.md) · [Troubleshooting](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/TROUBLESHOOTING.md)
 
-[Architecture](docs/ARCHITECTURE.md) · [Model](docs/EMOTION_MODEL.md) · [Memory](docs/MEMORY_DESIGN.md) · [Security](SECURITY.md) · [Developer guide](docs/DEVELOPMENT.md) · [Release checklist](docs/RELEASE.md)
+[Architecture](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/ARCHITECTURE.md) · [Model](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/EMOTION_MODEL.md) · [Memory](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/MEMORY_DESIGN.md) · [Security](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/SECURITY.md) · [Developer guide](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/DEVELOPMENT.md) · [Release checklist](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/docs/RELEASE.md)
 
-Contributions are welcome under [Apache-2.0](LICENSE). Start with the [contributor guide](CONTRIBUTING.md). Next priorities are independent listener evaluation, device timing checks and community-reviewed language packs. See the [roadmap](ROADMAP.md).
+Contributions are welcome under [Apache-2.0](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/LICENSE). Start with the [contributor guide](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/CONTRIBUTING.md). Next priorities are independent listener evaluation, device timing checks and community-reviewed language packs. See the [roadmap](https://github.com/mohsinali629/ai-feelings/blob/v0.1.2/ROADMAP.md).

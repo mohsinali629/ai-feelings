@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Prepare the PyPI description, versioned documentation links and manually triggered Trusted Publishing workflow. No changes to engine behavior.
+
 ## [0.1.1](https://github.com/mohsinali629/ai-feelings/releases/tag/v0.1.1) · 2026-12-30
 
 - Preserve event time on retries, validate identities before optional classification and return atomic personality snapshots.
